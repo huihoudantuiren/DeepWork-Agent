@@ -84,3 +84,7 @@ uv run python -m pytest -q
 uv run ruff check app tests evaluations
 uv run python -m evaluations.benchmark
 ``
+
+## 许可证
+
+[MIT License](LICENSE) © 2026 Chao Liu
