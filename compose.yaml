@@ -1,0 +1,12 @@
+services:
+  deepwork:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      - LLM_API_KEY
+      - LLM_BASE_URL
+      - LLM_MODEL
+      - TAVILY_API_KEY
+    volumes: ["work:/srv/runtime"]
+volumes:
+  work:

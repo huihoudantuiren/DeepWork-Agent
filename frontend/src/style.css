@@ -1,0 +1,284 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    15px/1.65 system-ui,
+    sans-serif;
+  color: #172e34;
+  background: #f7f9f9;
+}
+button,
+a,
+small,
+footer,
+h2,
+.row,
+.event,
+header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button,
+a {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 9px 13px;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button:hover:not(:disabled),
+.active,
+.selected,
+a {
+  background: #e3f2ef;
+  color: #007568;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  min-height: 100vh;
+}
+aside {
+  background: white;
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e2e9eb;
+  min-width: 0;
+}
+h2 {
+  margin: 6px 8px 30px;
+  font-size: 22px;
+  letter-spacing: -0.8px;
+}
+h2 svg {
+  width: 30px;
+  height: 30px;
+  color: #008876;
+}
+.new {
+  border: 1px solid #d4dfdf;
+  justify-content: center;
+  margin-bottom: 34px;
+}
+.item {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 14px;
+  margin: 3px 0;
+}
+small,
+footer,
+.hint,
+time {
+  font-size: 12px;
+  color: #70878b;
+}
+footer {
+  margin-top: auto;
+  padding-top: 35px;
+}
+main {
+  min-width: 0;
+}
+header {
+  justify-content: space-between;
+  padding: 21px 5%;
+  font-weight: 600;
+  border-bottom: 1px solid #e1e9e9;
+}
+header span,
+label,
+b,
+.event svg {
+  color: #08796f;
+}
+header span {
+  font-size: 12px;
+  background: #e1f2ec;
+  padding: 4px 12px;
+  border-radius: 24px;
+}
+section {
+  max-width: 1080px;
+  margin: 5% auto;
+  padding: 0 5%;
+}
+.home {
+  max-width: 870px;
+  margin-top: 10vh;
+}
+h1 {
+  font-size: 29px;
+  line-height: 1.4;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.home h1 {
+  font-size: 40px;
+  letter-spacing: -1px;
+}
+label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+p {
+  color: #516971;
+  overflow-wrap: anywhere;
+}
+.composer,
+article {
+  background: white;
+  border: 1px solid #dce6e6;
+  border-radius: 17px;
+  padding: 23px;
+  margin: 18px 0;
+}
+.composer {
+  box-shadow: 0 10px 32px #173e4210;
+  margin: 28px 0 36px;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+  border: 0;
+  outline-color: #058576;
+  font: 17px/1.7 inherit;
+  font-family: inherit;
+  font-size: 17px;
+  color: inherit;
+}
+.row {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.primary,
+.primary:hover:not(:disabled) {
+  background: #08796f;
+  color: white;
+  margin-left: auto;
+  padding: 11px 18px;
+}
+.sample {
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid #e1e9e9;
+  padding: 14px 0;
+}
+.sample svg,
+time {
+  margin-left: auto;
+}
+.sample b {
+  margin-right: 10px;
+  font: 13px monospace;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 18px;
+  align-items: start;
+}
+.event {
+  font-size: 13px;
+  padding: 9px 0;
+}
+article h4 {
+  margin-top: 0;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 95px 1fr 80px 55px;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding: 9px 0;
+}
+.bar i,
+.bar em {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: #edf3f3;
+}
+.bar em {
+  background: #099885;
+}
+.bar strong,
+.bar b {
+  text-align: right;
+}
+.hint {
+  margin-top: 20px;
+}
+article {
+  overflow-wrap: anywhere;
+}
+article a {
+  width: fit-content;
+}
+@media (max-width: 850px) {
+  .shell,
+  .grid {
+    display: block;
+  }
+  aside {
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+  }
+  aside > * {
+    flex-shrink: 0;
+  }
+  aside h2,
+  .new {
+    margin: 0;
+  }
+  .item {
+    max-width: 140px;
+  }
+  aside small,
+  footer {
+    display: none;
+  }
+  .home h1 {
+    font-size: 30px;
+  }
+  .home {
+    margin-top: 45px;
+  }
+  .composer,
+  article {
+    padding: 15px;
+  }
+  .row button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .bar {
+    grid-template-columns: 80px 1fr 65px 50px;
+    font-size: 12px;
+  }
+}

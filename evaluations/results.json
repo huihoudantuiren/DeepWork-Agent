@@ -1,0 +1,12 @@
+{
+  "positive": 90,
+  "negative": 10,
+  "one_pass": {
+    "recall@5": 0.7667,
+    "correct_rejections": 10
+  },
+  "with_rewrite": {
+    "recall@5": 0.9,
+    "correct_rejections": 10
+  }
+}
