@@ -87,4 +87,4 @@ uv run python -m evaluations.benchmark
 
 ## 许可证
 
-[MIT License](LICENSE) © 2026 Chao Liu
+[MIT License](LICENSE) © 2026 huihou
