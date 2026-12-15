@@ -69,6 +69,4 @@ flowchart LR
 uv run python -m pytest -q
 uv run ruff check app tests evaluations
 uv run python -m evaluations.benchmark
-```
-
-检索评测使用 15 个实体或行业词 × 2 个年份 × 3 种意图，另有 10 条域外查询。固定标签为各行业两条笔记。首轮 Recall@5 为 76.67%，空结果触发别名改写后为 90.00%，两组均正确拒绝 10/10 条域外查询。脚本直接调用检索函数，不计入 MCP、模型、生成及网络延迟。语料只有 6 条笔记，样例由模板组合，存在词汇重叠，不能外推至真实企业库。后续应加入独立人工标注、相似负样本和按行业留出的测试集。
+``
