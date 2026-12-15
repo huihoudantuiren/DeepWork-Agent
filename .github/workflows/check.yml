@@ -15,5 +15,6 @@ jobs:
       - run: uv run --frozen ruff check app tests evaluations
       - run: uv run --frozen python -m pytest -q
       - run: uv run --frozen python -m evaluations.benchmark
+      - run: uv run --frozen python -m evaluations.agent
       - run: npm ci --prefix frontend
       - run: npm run build --prefix frontend

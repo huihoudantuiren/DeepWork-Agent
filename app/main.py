@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import os
 import sqlite3
@@ -7,13 +8,13 @@ from contextlib import asynccontextmanager, closing
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.graph import END
 from pydantic import BaseModel, Field
 
-from app import local
+from app import local, skills
 from app.client import connect
 from app.report import ROOT
 from app.workflow import compile_graph
@@ -34,6 +35,8 @@ def read(uid):
 
 
 def save(job, status, event):
+    if job["state"]["online"]:
+        job["calls_used"] = len(list((ROOT / job["id"] / "calls").glob("*.reserved")))
     job["status"] = status
     job["events"].append(dict(name=event, at=datetime.now(timezone.utc).isoformat()))
     with closing(db()) as conn, conn:
@@ -91,7 +94,10 @@ async def lifespan(app):
         try:
             yield
         finally:
+            # Drain in-flight MCP responses before closing the stdio sessions.
             tasks = list(app.state.tasks)
+            if tasks:
+                _, tasks = await asyncio.wait(tasks, timeout=12)
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
@@ -100,15 +106,36 @@ async def lifespan(app):
 app = FastAPI(title="DeepWork Agent", lifespan=lifespan)
 
 
+def recall(goal):
+    # Only reuse successful local plans. Never replay evidence or generated claims.
+    with closing(db()) as conn:
+        row = conn.execute(
+            """select json_extract(body,'$.state.query'), json_extract(body,'$.state.skill')
+          from jobs where json_extract(body,'$.status')='done'
+          and json_extract(body,'$.state.online')=0 and json_extract(body,'$.state.remember')=1
+          and json_extract(body,'$.state.goal')=? order by rowid desc limit 1""",
+            (goal,),
+        ).fetchone()
+    return dict(query=row[0], skill=row[1]) if row else {}
+
+
 class Request(BaseModel):
     goal: str = Field(min_length=2, max_length=300, pattern=r"\S")
     online: bool = False
     local: bool = False
+    remember: bool = False
+    max_calls: int = Field(default=8, ge=1, le=12)
+    neural: bool = True
 
 
 @app.get("/api/info")
 async def info():
-    return {"local_model": await local.available(), "online": ready(), "tools": app.state.schemas}
+    return {
+        "skills": skills.catalog(),
+        "local_model": await local.available(),
+        "online": ready(),
+        "tools": app.state.schemas,
+    }
 
 
 @app.get("/api/jobs")
@@ -123,7 +150,32 @@ async def history():
 
 
 @app.post("/api/jobs")
-async def create(req: Request):
+async def create(
+    req: Request, idempotency_key: str | None = Header(default=None, min_length=1, max_length=128)
+):
+    digest = hashlib.sha256(req.model_dump_json().encode()).hexdigest()
+    uid = (
+        uuid.uuid4().hex
+        if idempotency_key is None
+        else hashlib.sha256(idempotency_key.encode()).hexdigest()
+    )
+
+    def replay():
+        if idempotency_key is not None:
+            try:
+                existing = read(uid)
+            except HTTPException as exc:
+                if exc.status_code != 404:
+                    raise
+            else:
+                if existing.get("digest") != digest:
+                    raise HTTPException(409, "同一请求键不能用于不同参数")
+                return existing
+
+    if prior := replay():
+        return prior
+    if req.remember and req.online:
+        raise HTTPException(422, "联网任务不使用本地记忆")
     if req.local and req.online:
         raise HTTPException(422, "本地推理与联网调研互斥")
     name = await local.available() if req.local else None
@@ -131,10 +183,23 @@ async def create(req: Request):
         raise HTTPException(409, "本地模型未就绪")
     if req.online and not ready():
         raise HTTPException(409, "未配置在线服务")
-    uid = uuid.uuid4().hex
+    # Another request may have saved the key during the model health check.
+    if req.local and (prior := replay()):
+        return prior
     job = dict(
         id=uid,
-        state=dict(id=uid, goal=req.goal, online=req.online, local_model=name, cursor="plan"),
+        digest=digest,
+        state=dict(
+            id=uid,
+            remember=req.remember,
+            remembered=recall(req.goal) if req.remember else {},
+            max_calls=req.max_calls,
+            neural=req.local and req.neural,
+            goal=req.goal,
+            online=req.online,
+            local_model=name,
+            cursor="plan",
+        ),
         events=[],
     )
     if req.online:

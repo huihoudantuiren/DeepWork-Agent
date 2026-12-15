@@ -24,3 +24,16 @@ npm run build --prefix frontend
 - 报告问题时附上复现步骤、运行模式、预期行为与实际结果。请移除密钥、私人查询和原始业务数据。
 - 每个拉取请求聚焦一个问题，说明变更原因、测试命令和结果。涉及用户可见行为时，同步更新文档或截图。
 - 请勿提交本地权重、运行目录、环境文件或未脱敏日志。
+
+## 端到端评估
+
+运行 `uv run --frozen python -m evaluations.agent`。该命令使用临时数据目录，经过 HTTP 接口、工作流、MCP 进程和文件生成，检查单年与跨年查询、排名、别名改写、域外问题、缺失年份和跨行业拒答。出现不符合预期的检查项时返回非零退出码。CI 使用规则模式，不需要外部服务。
+
+启动本地推理服务后，可在另一终端运行以下对照实验。
+
+```sh
+DEEPWORK_LOCAL=1 uv run --frozen python -m evaluations.agent --local
+DEEPWORK_LOCAL=1 uv run --frozen python -m evaluations.ranking
+```
+
+检索对照分别记录词法检索、行业候选扩展和重排后的 Recall@5。当前每个行业仅两条笔记，扩展后两条都能进入前五。因此该指标无法区分两条笔记的排序质量。评价重排需要更大的候选集和针对具体问题标注的相关性等级。

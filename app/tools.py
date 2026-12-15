@@ -1,19 +1,22 @@
-"""Local MCP service. No database, application secrets or arbitrary code interface."""
+"""Read-only MCP providers with separate tool inventories."""
+
+import sys
 
 from mcp.server.fastmcp import FastMCP
 
 from app.retrieval import retrieve, select
 
-server = FastMCP("deepwork-evidence")
 
-
-@server.tool()
 def knowledge(query: str) -> list[dict]:
-    """Find cited internal notes for a research question."""
+    """Find lexically matched internal notes."""
     return retrieve(query)
 
 
-@server.tool()
+def candidates(query: str) -> list[dict]:
+    """Include sector notes with no literal overlap for neural scoring."""
+    return retrieve(query, limit=8, expand=True)
+
+
 def metrics(query: str) -> list[dict]:
     """Return annual sample records with prior-year comparisons."""
     result = []
@@ -23,5 +26,14 @@ def metrics(query: str) -> list[dict]:
     return result
 
 
+def growth(query: str) -> list[dict]:
+    """Rank annual samples by year-over-year growth."""
+    return sorted(metrics(query), key=lambda r: r["growth"], reverse=True)
+
+
 if __name__ == "__main__":
+    role = sys.argv[1]
+    server = FastMCP("deepwork-" + role)
+    for fn in {"research": [knowledge, candidates], "analyst": [metrics, growth]}[role]:
+        server.tool()(fn)
     server.run(transport="stdio")

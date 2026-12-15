@@ -1,16 +1,17 @@
 import asyncio
 import json
 import os
-from pathlib import Path
 from typing import TypedDict
 from urllib.parse import urlparse
 
 import httpx
-import yaml
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from app import local
+from app import skills as registry
+from app.budget import external
+from app.delegation import corroborate, decompose, run_plan
 from app.retrieval import rewrite
 
 
@@ -19,6 +20,12 @@ class State(TypedDict, total=False):
     goal: str
     online: bool
     local_model: str | None
+    neural: bool
+    remember: bool
+    remembered: dict
+    max_calls: int
+    archive: str | None
+    trace: list
     followup: str
     skill: str
     query: str
@@ -45,20 +52,6 @@ class Quote(BaseModel):
 
 class Draft(BaseModel):
     claims: list[Quote] = Field(min_length=1, max_length=5)
-
-
-def catalog():
-    result = {}
-    for p in sorted(Path("skills").glob("*/SKILL.md")):
-        with p.open() as f:
-            next(f)
-            lines = []
-            for line in f:
-                if line.strip() == "---":
-                    break
-                lines.append(line)
-        result[p.parent.name] = yaml.safe_load("".join(lines))
-    return result
 
 
 async def model(role, payload, schema, spent):
@@ -103,7 +96,7 @@ async def search(q):
             dict(
                 id=f"W{i}",
                 title=r["title"][:90],
-                text=r["content"][:450],
+                text=r["content"][:4000],
                 source=r["url"],
             )
             for i, r in enumerate(res.json()["results"], 1)
@@ -117,23 +110,40 @@ def supported(claims, notes):
 
 
 def compile_graph(call, checkpoint):
+    async def generate(s, role, payload, schema, spent):
+        async def invoke():
+            result, count = await model(role, payload, schema, spent)
+            return [result.model_dump(), count]
+
+        data, count = await external(s, "model", [s.get("retry", 0), role, payload, spent], invoke)
+        return schema.model_validate(data), count
+
     async def plan(s):
-        skills = catalog()
+        skills = registry.catalog()
         goal = s["goal"]
         skill = max(
             skills,
             key=lambda k: sum(bool(w) and w in goal for w in skills[k]["keywords"].split(",")),
         )
         tokens = 0
-        if s.get("local_model"):
+        remembered = s.get("remembered", {})
+        goal = remembered.get("query", goal)
+        if remembered.get("skill") in skills:
+            skill = remembered["skill"]
+        elif s.get("local_model"):
+            choices = sorted(
+                skills,
+                key=lambda k: -sum(bool(w) and w in goal for w in skills[k]["keywords"].split(",")),
+            )[:9]
             answer = await local.infer(
                 f"为研究问题选择分析方法。问题：{goal}",
-                [v["description"] + " " + v["keywords"] for v in skills.values()],
+                [skills[k]["description"] + " " + skills[k]["keywords"] for k in choices],
             )
-            skill = list(skills)[answer["index"]]
+            skill = choices[answer["index"]]
             tokens = answer["tokens"]
         elif s["online"]:
-            strategy, tokens = await model(
+            strategy, tokens = await generate(
+                s,
                 "选择一个技能并规划检索词，格式 {query,skill}。保留对象和年份。",
                 dict(goal=goal, skills=skills),
                 Strategy,
@@ -147,33 +157,23 @@ def compile_graph(call, checkpoint):
             skill=skill,
             tokens=tokens,
             retry=0,
-            plan=[
-                "公开网页检索" if s["online"] else "并行检索内库和指标",
-                "整理证据",
-                "逐条核验",
-                "导出报告",
-            ],
+            plan=decompose(goal, s["online"]),
         )
 
     async def research(s):
-        q = s["query"]
-        if s["online"]:
-            notes = await search(q)
-            rows = []
-        else:
-            notes, rows = await asyncio.gather(
-                call("research", "knowledge", q), call("analyst", "metrics", q)
-            )
-        return dict(notes=notes, rows=rows)
+        async def lookup(query):
+            return await external(s, "search", query, lambda: search(query))
+
+        return await run_plan(s, call, lookup)
 
     async def replan(s):
         q = rewrite(s["goal"])
         if s["online"]:
             q += " 官方 年报"
-        return dict(query=q, retry=1)
+        return dict(query=q, retry=1, plan=decompose(q, s["online"]))
 
     async def write(s):
-        instruction = (Path("skills") / s["skill"] / "SKILL.md").read_text().split("---", 2)[2]
+        instruction = registry.load(s["skill"])
         if s.get("local_model") and s["notes"]:
             result = await local.infer(
                 f"选择最相关的证据。{instruction}问题：{s['goal']}",
@@ -190,10 +190,14 @@ def compile_graph(call, checkpoint):
                 tokens=s["tokens"] + result["tokens"] + question["tokens"],
             )
         if s["online"] and s["notes"]:
-            draft, tokens = await model(
-                "根据技能筛选支持问题的原文，格式 {claims:[{id,quote}]}。quote 必须逐字摘录。"
+            draft, tokens = await generate(
+                s,
+                "根据技能筛选支持问题的原文，格式 {claims:[{id,quote}]}。只选至少两个不同网站共同出现的逐字摘录。"
                 + instruction,
-                dict(goal=s["goal"], evidence=s["notes"]),
+                dict(
+                    goal=s["goal"],
+                    evidence=[{k: n[k] for k in ("id", "text", "title")} for n in s["notes"]],
+                ),
                 Draft,
                 s["tokens"],
             )
@@ -208,7 +212,14 @@ def compile_graph(call, checkpoint):
                 summary="证据不足，未生成报告。请更换检索对象或补充来源。",
             )
         if s["online"]:
-            summary = "以下摘录已逐条核对检索片段，来源真实性仍需人工确认。"
+            pairs = corroborate(s["claims"], s["notes"])
+            if not pairs:
+                return dict(verdict="insufficient", summary="缺少跨站一致的原文，未生成报告。")
+            return dict(
+                verdict="verified",
+                claims=pairs,
+                summary="每条摘录均出现在至少两个不同主机名的网页摘要中，来源独立性仍需核查。",
+            )
         else:
             parts = []
             for year in sorted({r["year"] for r in rows}):

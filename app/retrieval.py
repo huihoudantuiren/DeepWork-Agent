@@ -46,7 +46,7 @@ def grams(s):
     return re.findall(r"(?=([\u4e00-\u9fff]{2}))|([a-z0-9]+)", s.lower())
 
 
-def retrieve(q, limit=5):
+def retrieve(q, limit=5, expand=False):
     notes = json.loads((DATA / "notes.json").read_text())
     corpus = [grams(n["title"] + n["text"]) for n in notes]
     query = grams(q)
@@ -61,5 +61,5 @@ def retrieve(q, limit=5):
     return [
         dict(notes[i], source="data/notes.json", id=f"N{i + 1}")
         for i in order
-        if overlap[i] and notes[i]["title"].split(" · ")[0] in sectors
+        if (expand or overlap[i]) and notes[i]["title"].split(" · ")[0] in sectors
     ][:limit]

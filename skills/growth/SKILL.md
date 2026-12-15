@@ -1,5 +1,6 @@
 ---
 name: growth
+resources: [method.md]
 description: 增长分析
 keywords: "增速,同比,增长,趋势"
 ---

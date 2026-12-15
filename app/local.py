@@ -26,3 +26,15 @@ async def infer(task, choices=None):
         )
         r.raise_for_status()
         return r.json()
+
+
+async def rank(query, notes):
+    if os.getenv("DEEPWORK_LOCAL") != "1":
+        raise RuntimeError("Local inference disabled")
+    async with httpx.AsyncClient(trust_env=False, timeout=45) as client:
+        r = await client.post(
+            "http://127.0.0.1:18732/rank",
+            json={"query": query, "documents": [n["title"] + " " + n["text"] for n in notes]},
+        )
+        r.raise_for_status()
+        return r.json()

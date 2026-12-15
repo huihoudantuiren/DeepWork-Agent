@@ -5,7 +5,7 @@ import json
 from app.retrieval import retrieve, rewrite
 
 
-def run():
+def probes():
     cases = []
     for subjects, expected in [
         (["比亚迪", "小鹏", "蔚来", "电动车", "新能源汽车"], {"N1", "N2"}),
@@ -31,6 +31,12 @@ def run():
             "银行业",
         ]
     ]
+
+    return cases
+
+
+def run():
+    cases = probes()
 
     def score(retry):
         recall = []

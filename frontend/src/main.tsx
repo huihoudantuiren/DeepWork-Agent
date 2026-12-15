@@ -17,12 +17,23 @@ type Item = { id: string; goal: string; status: string };
 type Job = {
   id: string;
   status: string;
+  calls_used?: number;
   events: { name: string; at: string }[];
   state: {
     goal: string;
     online: boolean;
     local_model?: string;
     followup?: string;
+    remembered?: { query?: string };
+    max_calls?: number;
+    trace?: {
+      id: string;
+      agent: string;
+      tool: string;
+      deps: string[];
+      round: number;
+      query: string;
+    }[];
     query: string;
     skill: string;
     summary: string;
@@ -62,6 +73,7 @@ function App() {
     [job, setJob] = useState<Job>(),
     [goal, setGoal] = useState(samples[0]),
     [localModel, setLocalModel] = useState(""),
+    [remember, setRemember] = useState(false),
     [online, setOnline] = useState(false),
     [ready, setReady] = useState(false),
     [error, setError] = useState(""),
@@ -100,7 +112,14 @@ function App() {
       const res = await fetch("/api/jobs" + path, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: path ? undefined : JSON.stringify({ goal, online, local: !!localModel && !online }),
+        body: path
+          ? undefined
+          : JSON.stringify({
+              goal,
+              online,
+              remember: remember && !online,
+              local: !!localModel && !online,
+            }),
       });
       if (!res.ok) throw Error("请求失败，请检查任务或服务配置");
       setJob(await res.json());
@@ -152,7 +171,13 @@ function App() {
       <main>
         <header>
           研究工作台{" "}
-          <span>{localModel ? localModel + " · 本地推理" : ready ? "已配置在线模型" : "本地规则 · 模拟数据"}</span>
+          <span>
+            {localModel
+              ? localModel + " · 本地推理"
+              : ready
+                ? "已配置在线模型"
+                : "本地规则 · 模拟数据"}
+          </span>
         </header>
         {error && <p role="alert">{error}</p>}
         {!job ? (
@@ -192,6 +217,16 @@ function App() {
                 </button>
               </div>
             </div>
+            {!online && (
+              <label className="memory">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                记住并复用相同问题的成功方案，重新检索数据
+              </label>
+            )}
             <h4>示例查询</h4>
             {samples.map((s, i) => (
               <button
@@ -316,10 +351,41 @@ function App() {
                 <p className="hint">
                   UTC · {state?.tokens || 0} tokens
                   <br />
+                  {state?.remembered?.query && (
+                    <>
+                      已复用历史方案
+                      <br />
+                    </>
+                  )}
+                  {state?.online && (
+                    <>
+                      外部调用 {job.calls_used || 0} / {state.max_calls || 8}
+                      <br />
+                    </>
+                  )}
                   技能 {state?.skill || "待规划"}
                   <br />
                   检索词 {state?.query}
                 </p>
+                {!!state?.trace?.length && (
+                  <details className="trace">
+                    <summary>子任务与依赖 · {state.trace.length}</summary>
+                    {state.trace.map((t) => (
+                      <div key={t.round + "-" + t.id}>
+                        <b>
+                          {t.round} / {t.id} · {t.tool}
+                        </b>
+                        <small>
+                          {t.agent} ·{" "}
+                          {t.deps.length
+                            ? "依赖 " + t.deps.join("、")
+                            : "独立执行"}
+                        </small>
+                        <span>{t.query}</span>
+                      </div>
+                    ))}
+                  </details>
+                )}
               </article>
             </div>
           </section>
