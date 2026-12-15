@@ -35,7 +35,7 @@ def render(s):
         story.extend([Paragraph(escape(t), style), Spacer(1, 8)])
 
     line(
-        "DEEPWORK    /    " + ("公开资料摘录" if s["online"] else "模拟数据   ·   仅供演示"),
+        "DEEPWORK    /    " + ("公开资料摘录" if s["online"] else "模拟数据   ·   样本分析"),
         12,
         "#087d72",
     )

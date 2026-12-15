@@ -146,20 +146,20 @@ function App() {
           </button>
         ))}
         <footer>
-          <Activity /> Agent runtime · v0.1
+          <Activity /> DeepWork Agent · v0.1
         </footer>
       </aside>
       <main>
         <header>
           研究工作台{" "}
-          <span>{localModel ? localModel + " · 本地推理" : ready ? "已配置在线模型" : "本地演示 · 模拟数据"}</span>
+          <span>{localModel ? localModel + " · 本地推理" : ready ? "已配置在线模型" : "本地规则 · 模拟数据"}</span>
         </header>
         {error && <p role="alert">{error}</p>}
         {!job ? (
           <section className="home">
             <label>DEEPWORK / RESEARCH</label>
             <h1>今天想研究什么？</h1>
-            <p>提出一个问题，查看执行过程，带走有出处的报告。</p>
+            <p>比较年度指标，核对引用并导出研究报告。</p>
             <div className="composer">
               <textarea
                 value={goal}
@@ -192,7 +192,7 @@ function App() {
                 </button>
               </div>
             </div>
-            <h4>试试这些研究任务</h4>
+            <h4>示例查询</h4>
             {samples.map((s, i) => (
               <button
                 className="sample"
@@ -216,7 +216,7 @@ function App() {
           <section>
             <label>
               {state?.local_model && state.local_model + " · "}
-              {state?.online ? "公开网页 · 摘录核验" : "模拟数据 · 仅供演示"} /{" "}
+              {state?.online ? "公开网页 · 摘录核验" : "模拟数据"} /{" "}
               {names[job.status]}
             </label>
             <h1>{state?.goal}</h1>
@@ -267,7 +267,7 @@ function App() {
                       <p className="hint">[M] 模拟样本 · 右侧为同比变化</p>
                     )}
                     {job.status === "done" && state.followup && (
-                      <p>模型建议追问 · {state.followup}</p>
+                      <p>后续研究建议 · {state.followup}</p>
                     )}
                     {job.status === "done" && (
                       <div className="row">

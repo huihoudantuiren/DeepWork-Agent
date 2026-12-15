@@ -101,7 +101,7 @@ main {
 header {
   justify-content: space-between;
   padding: 21px 5%;
-  font-weight: 600;
+  font-weight: 700;
   border-bottom: 1px solid #e1e9e9;
 }
 header span,
@@ -162,7 +162,7 @@ textarea {
   min-height: 110px;
   border: 0;
   outline-color: #058576;
-  font: 17px/1.7 inherit;
+  line-height: 1.7;
   font-family: inherit;
   font-size: 17px;
   color: inherit;
@@ -207,7 +207,7 @@ article h4 {
 }
 .bar {
   display: grid;
-  grid-template-columns: 95px 1fr 80px 55px;
+  grid-template-columns: 95px 1fr 80px 72px;
   align-items: center;
   gap: 7px;
   font-size: 13px;
@@ -278,7 +278,7 @@ article a {
     font-size: 12px;
   }
   .bar {
-    grid-template-columns: 80px 1fr 65px 50px;
+    grid-template-columns: 80px 1fr 65px 64px;
     font-size: 12px;
   }
 }
