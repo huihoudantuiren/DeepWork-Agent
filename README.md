@@ -27,6 +27,20 @@ docker compose up --build
 
 **演示模式使用人工构造数据**，所有数字和研究笔记均为模拟内容，不应作为商业依据。内库支持新能源汽车、云计算、咖啡三个领域的 2024 / 2025 年数据，未指定年份时选择 2025。目标是按公司和年份做有限范围的样本比较。自然语言匹配基于关键词，无法可靠识别否定条件或所有范围外问题。
 
+## 本地 GPU 推理
+
+已有 Qwen3-0.6B 的完整 Transformers 权重时，可以让工作台直接使用本机 GPU。先完成上面的依赖安装和前端构建。在支持 BF16 的 CUDA 环境中执行以下命令。模型独立环境只需初始化一次。
+
+```sh
+uv venv --python 3.12 .venv-qwen
+uv pip install --python .venv-qwen/bin/python torch==2.9.1 transformers==4.57.3 fastapi uvicorn
+QWEN_PATH=/path/to/Qwen3-0.6B CUDA_VISIBLE_DEVICES=0 scripts/local.sh
+```
+
+可用 QWEN_PYTHON 指向已有推理环境的 Python。打开 http://127.0.0.1:18731 ，确认首页显示模型名并选择「本地模型」。脚本同时启动 18732 端口的推理进程，只绑定回环地址，Ctrl+C 结束。模型和分词器从磁盘加载，无需搜索密钥。模型权重不在仓库内。
+
+API 请求传入 `{"goal":"分析云计算收入增长","local":true}`。推理进程用下一词的 logits 在候选编号间选择技能和证据，原文由代码按编号提取，再由模型自由生成追问。界面把追问与核验过的结论分开。模型没有权限改写数值，也不参与同比计算。模型不可用时，显式请求本地推理会报错。未指定 local 的请求仍可使用规则模式。
+
 ## 配置在线模式
 
 复制 .env.example 为 .env，填写 LLM_BASE_URL（含 /v1 等实际前缀）、LLM_API_KEY、LLM_MODEL、TAVILY_API_KEY。模型端点需要兼容 Chat Completions、JSON object 和 usage.total_tokens。使用 Compose，或在启动 uvicorn 前通过 shell 导出这四个变量。不要提交密钥。

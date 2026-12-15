@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from langgraph.graph import END
 from pydantic import BaseModel, Field
 
+from app import local
 from app.client import connect
 from app.report import ROOT
 from app.workflow import compile_graph
@@ -102,11 +103,12 @@ app = FastAPI(title="DeepWork Agent", lifespan=lifespan)
 class Request(BaseModel):
     goal: str = Field(min_length=2, max_length=300, pattern=r"\S")
     online: bool = False
+    local: bool = False
 
 
 @app.get("/api/info")
 async def info():
-    return {"online": ready(), "tools": app.state.schemas}
+    return {"local_model": await local.available(), "online": ready(), "tools": app.state.schemas}
 
 
 @app.get("/api/jobs")
@@ -122,12 +124,17 @@ async def history():
 
 @app.post("/api/jobs")
 async def create(req: Request):
+    if req.local and req.online:
+        raise HTTPException(422, "本地推理与联网调研互斥")
+    name = await local.available() if req.local else None
+    if req.local and not name:
+        raise HTTPException(409, "本地模型未就绪")
     if req.online and not ready():
         raise HTTPException(409, "未配置在线服务")
     uid = uuid.uuid4().hex
     job = dict(
         id=uid,
-        state=dict(id=uid, goal=req.goal, online=req.online, cursor="plan"),
+        state=dict(id=uid, goal=req.goal, online=req.online, local_model=name, cursor="plan"),
         events=[],
     )
     if req.online:

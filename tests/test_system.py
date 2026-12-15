@@ -85,3 +85,32 @@ def test_restart_from_checkpoint(api):
 def test_filter():
     assert len(select("2024 蔚来")) == 1
     assert not workflow.supported([{"id": "W7", "quote": "missing"}], [])
+
+
+def test_local_inference(api, monkeypatch):
+    async def ready():
+        return "Qwen3-0.6B"
+
+    async def infer(task, choices=None):
+        if choices:
+            return {"index": 0, "tokens": 12}
+        return {"text": "成本如何变化？", "tokens": 18}
+
+    monkeypatch.setattr(main.local, "available", ready)
+    monkeypatch.setattr(main.local, "infer", infer)
+    req = {"goal": "云计算", "local": True}
+    assert api.post("/api/jobs", json={**req, "online": True}).status_code == 422
+    j = api.post("/api/jobs", json=req).json()
+    path = "/api/jobs/" + j["id"]
+    api.get(path + "/events")
+    j = api.get(path).json()
+    s = j["state"]
+    assert j["status"] == "done"
+    assert s["tokens"] == 42 and s["local_model"] == "Qwen3-0.6B"
+    assert s["followup"] == "成本如何变化？"
+    assert len(s["claims"]) == 1 and workflow.supported(s["claims"], s["notes"])
+
+
+def test_missing_local_model(api, monkeypatch):
+    monkeypatch.delenv("DEEPWORK_LOCAL", raising=False)
+    assert api.post("/api/jobs", json={"goal": "咖啡", "local": True}).status_code == 409

@@ -21,6 +21,8 @@ type Job = {
   state: {
     goal: string;
     online: boolean;
+    local_model?: string;
+    followup?: string;
     query: string;
     skill: string;
     summary: string;
@@ -59,6 +61,7 @@ function App() {
   const [items, setItems] = useState<Item[]>([]),
     [job, setJob] = useState<Job>(),
     [goal, setGoal] = useState(samples[0]),
+    [localModel, setLocalModel] = useState(""),
     [online, setOnline] = useState(false),
     [ready, setReady] = useState(false),
     [error, setError] = useState(""),
@@ -71,7 +74,10 @@ function App() {
     refresh();
     fetch("/api/info")
       .then((r) => r.json())
-      .then((x) => setReady(x.online))
+      .then((x) => {
+        setReady(x.online);
+        setLocalModel(x.local_model || "");
+      })
       .catch(() => setError("服务连接失败"));
   }, []);
   useEffect(() => {
@@ -94,7 +100,7 @@ function App() {
       const res = await fetch("/api/jobs" + path, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: path ? undefined : JSON.stringify({ goal, online }),
+        body: path ? undefined : JSON.stringify({ goal, online, local: !!localModel && !online }),
       });
       if (!res.ok) throw Error("请求失败，请检查任务或服务配置");
       setJob(await res.json());
@@ -146,7 +152,7 @@ function App() {
       <main>
         <header>
           研究工作台{" "}
-          <span>{ready ? "已配置在线模型" : "本地演示 · 模拟数据"}</span>
+          <span>{localModel ? localModel + " · 本地推理" : ready ? "已配置在线模型" : "本地演示 · 模拟数据"}</span>
         </header>
         {error && <p role="alert">{error}</p>}
         {!job ? (
@@ -167,7 +173,7 @@ function App() {
                   className={!online ? "selected" : ""}
                 >
                   <Database />
-                  模拟内库
+                  {localModel ? "本地模型" : "模拟内库"}
                 </button>
                 <button
                   disabled={!ready}
@@ -209,6 +215,7 @@ function App() {
         ) : (
           <section>
             <label>
+              {state?.local_model && state.local_model + " · "}
               {state?.online ? "公开网页 · 摘录核验" : "模拟数据 · 仅供演示"} /{" "}
               {names[job.status]}
             </label>
@@ -258,6 +265,9 @@ function App() {
                     ))}
                     {!!rows.length && (
                       <p className="hint">[M] 模拟样本 · 右侧为同比变化</p>
+                    )}
+                    {job.status === "done" && state.followup && (
+                      <p>模型建议追问 · {state.followup}</p>
                     )}
                     {job.status === "done" && (
                       <div className="row">

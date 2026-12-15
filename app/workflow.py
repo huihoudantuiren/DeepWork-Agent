@@ -10,6 +10,7 @@ import yaml
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
+from app import local
 from app.retrieval import rewrite
 
 
@@ -17,6 +18,8 @@ class State(TypedDict, total=False):
     id: str
     goal: str
     online: bool
+    local_model: str | None
+    followup: str
     skill: str
     query: str
     plan: list
@@ -122,7 +125,14 @@ def compile_graph(call, checkpoint):
             key=lambda k: sum(bool(w) and w in goal for w in skills[k]["keywords"].split(",")),
         )
         tokens = 0
-        if s["online"]:
+        if s.get("local_model"):
+            answer = await local.infer(
+                f"为研究问题选择分析方法。问题：{goal}",
+                [v["description"] + " " + v["keywords"] for v in skills.values()],
+            )
+            skill = list(skills)[answer["index"]]
+            tokens = answer["tokens"]
+        elif s["online"]:
             strategy, tokens = await model(
                 "选择一个技能并规划检索词，格式 {query,skill}。保留对象和年份。",
                 dict(goal=goal, skills=skills),
@@ -164,6 +174,21 @@ def compile_graph(call, checkpoint):
 
     async def write(s):
         instruction = (Path("skills") / s["skill"] / "SKILL.md").read_text().split("---", 2)[2]
+        if s.get("local_model") and s["notes"]:
+            result = await local.infer(
+                f"选择最相关的证据。{instruction}问题：{s['goal']}",
+                [n["text"] for n in s["notes"]],
+            )
+            note = s["notes"][result["index"]]
+            question = await local.infer(
+                f"已有各公司的年度规模和同比数据。材料：{note['text']}。"
+                "从材料中找出一个可能影响业绩的因素，围绕该因素提出一个中文问题。只写一句，以问号结尾。"
+            )
+            return dict(
+                claims=[dict(id=note["id"], quote=note["text"])],
+                followup=question["text"],
+                tokens=s["tokens"] + result["tokens"] + question["tokens"],
+            )
         if s["online"] and s["notes"]:
             draft, tokens = await model(
                 "根据技能筛选支持问题的原文，格式 {claims:[{id,quote}]}。quote 必须逐字摘录。"
