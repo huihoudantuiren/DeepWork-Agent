@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-GUIDES = [*Path(".").glob("*.md"), *Path("docs").glob("*.md")]
+GUIDES = [*Path(".").glob("*.md"), *Path("docs").glob("*.md"), Path("evaluations/README.md")]
 
 
 @pytest.mark.parametrize("guide", GUIDES, ids=str)

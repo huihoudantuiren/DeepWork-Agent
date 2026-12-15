@@ -48,6 +48,10 @@ def grams(s):
 
 def retrieve(q, limit=5, expand=False):
     notes = json.loads((DATA / "notes.json").read_text())
+    return rank_notes(q, notes, limit, expand)
+
+
+def rank_notes(q, notes, limit=5, expand=False):
     corpus = [grams(n["title"] + n["text"]) for n in notes]
     query = grams(q)
     if not query:

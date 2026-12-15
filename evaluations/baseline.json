@@ -1,0 +1,554 @@
+{
+  "fixture_sha256": "7306b65568e6d0d4a922dbd633b7f47dacbdf2a2f21395bea5cc8d0233475f0a",
+  "model": "Qwen3-0.6B",
+  "summary": {
+    "all": {
+      "lexical": {
+        "hit@1": 0.7292,
+        "mrr@5": 0.7361,
+        "recall@5": 0.75
+      },
+      "expanded": {
+        "hit@1": 0.75,
+        "mrr@5": 0.7948,
+        "recall@5": 0.8958
+      },
+      "fused": {
+        "hit@1": 0.75,
+        "mrr@5": 0.8233,
+        "recall@5": 0.9583
+      },
+      "reranked": {
+        "hit@1": 0.9167,
+        "mrr@5": 0.9375,
+        "recall@5": 0.9583
+      }
+    },
+    "direct": {
+      "lexical": {
+        "hit@1": 1,
+        "mrr@5": 1.0,
+        "recall@5": 1
+      },
+      "expanded": {
+        "hit@1": 1,
+        "mrr@5": 1.0,
+        "recall@5": 1
+      },
+      "fused": {
+        "hit@1": 1,
+        "mrr@5": 1.0,
+        "recall@5": 1
+      },
+      "reranked": {
+        "hit@1": 0.9583,
+        "mrr@5": 0.9792,
+        "recall@5": 1
+      }
+    },
+    "paraphrase": {
+      "lexical": {
+        "hit@1": 0.4583,
+        "mrr@5": 0.4722,
+        "recall@5": 0.5
+      },
+      "expanded": {
+        "hit@1": 0.5,
+        "mrr@5": 0.5896,
+        "recall@5": 0.7917
+      },
+      "fused": {
+        "hit@1": 0.5,
+        "mrr@5": 0.6465,
+        "recall@5": 0.9167
+      },
+      "reranked": {
+        "hit@1": 0.875,
+        "mrr@5": 0.8958,
+        "recall@5": 0.9167
+      }
+    }
+  },
+  "cases": [
+    {
+      "gold": "N1",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N1",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N2",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N2",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 2,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N3",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N3",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N4",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N4",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N5",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N5",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 5,
+        "fused": 5,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N6",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N6",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N7",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N7",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N8",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N8",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 0,
+        "fused": 5,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N9",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N9",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 3,
+        "expanded": 3,
+        "fused": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N10",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N10",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N11",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N11",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 3,
+        "fused": 3,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N12",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N12",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 4,
+        "fused": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N13",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N13",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N14",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N14",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 0,
+        "fused": 5,
+        "reranked": 2
+      }
+    },
+    {
+      "gold": "N15",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N15",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 3,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N16",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N16",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 0,
+        "fused": 0,
+        "reranked": 0
+      }
+    },
+    {
+      "gold": "N17",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N17",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 1,
+        "fused": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N18",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N18",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N19",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N19",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 3,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N20",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N20",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N21",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N21",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 5,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N22",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "gold": "N22",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N23",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N23",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 0,
+        "fused": 4,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N24",
+      "style": "direct",
+      "ranks": {
+        "lexical": 1,
+        "expanded": 1,
+        "fused": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "gold": "N24",
+      "style": "paraphrase",
+      "ranks": {
+        "lexical": 0,
+        "expanded": 0,
+        "fused": 0,
+        "reranked": 0
+      }
+    }
+  ]
+}

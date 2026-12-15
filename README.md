@@ -50,7 +50,7 @@ uv run --frozen uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ## 开发
 
-后端使用 FastAPI、LangGraph 和 SQLite，前端使用 React 与 TypeScript。参阅[架构说明](docs/architecture.md)了解工具权限、引用检查和任务恢复。测试与检索评估的运行方式见[贡献指南](CONTRIBUTING.md)。
+后端使用 FastAPI、LangGraph 和 SQLite，前端使用 React 与 TypeScript。参阅[架构说明](docs/architecture.md)了解工具权限、引用检查和任务恢复。参阅[评测基线](evaluations/README.md)查看数据集、逐题排名和复现命令。
 
 ## 许可证
 
